@@ -1,0 +1,95 @@
+/* 成长任务页：与主站一致的纸感卡片 + 苔藓绿强调色 */
+.tasks-page .page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  margin: 8px 0 20px;
+}
+.tasks-page .page-head h1 { margin: 0 0 6px; font-size: 30px; }
+.tasks-page .page-head .sub { margin: 0; color: #8A9085; font-size: 14px; }
+
+.task-points {
+  min-width: 96px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #F1F4EC;
+  text-align: center;
+}
+.task-points b { display: block; font-size: 26px; color: #56694A; }
+.task-points span { font-size: 12px; color: #8A9085; }
+
+.task-progress { padding: 18px 20px; margin-bottom: 18px; }
+.tp-meta { display: flex; justify-content: space-between; font-size: 13px; color: #6B7266; }
+.tp-bar {
+  height: 8px;
+  margin: 10px 0;
+  border-radius: 99px;
+  background: #ECEEE6;
+  overflow: hidden;
+}
+.tp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #9DB396, #7C9475);
+  transition: width .35s ease;
+}
+.tp-hint { margin: 0; font-size: 13px; color: #8A9085; }
+
+.task-list { display: grid; gap: 14px; }
+.task-card {
+  display: flex;
+  gap: 16px;
+  padding: 18px 20px;
+  align-items: flex-start;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.task-card:hover { transform: translateY(-2px); }
+.task-check {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin-top: 4px;
+  border: 2px solid #C4CDBB;
+  border-radius: 10px;
+  background: #fff;
+  color: transparent;
+  cursor: pointer;
+}
+.task-check svg { width: 18px; height: 18px; }
+.task-card.done .task-check { background: #7C9475; border-color: #7C9475; color: #fff; }
+.task-card.done .task-body h3 { color: #8A9085; text-decoration: line-through; }
+.task-body h3 { margin: 0 0 6px; font-size: 17px; }
+.task-body p { margin: 0 0 10px; color: #7A8073; font-size: 14px; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #9AA093; }
+.task-meta .done-at { color: #7C9475; }
+
+.task-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 22px 0;
+}
+.task-stats .stat { padding: 16px 18px; text-align: center; }
+.task-stats .stat span { display: block; font-size: 12px; color: #8A9085; }
+.task-stats .stat b { font-size: 26px; color: #3E443B; }
+.task-stats .stat i { font-style: normal; font-size: 12px; color: #9AA093; margin-left: 4px; }
+
+.task-trend { padding: 20px; }
+.task-trend h3 { margin: 0 0 14px; }
+.trend-bars { display: flex; align-items: flex-end; gap: 14px; height: 110px; }
+.tb-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tb-col i {
+  width: 22px;
+  border-radius: 6px 6px 2px 2px;
+  background: #C3D8B4;
+}
+.tb-col span { font-size: 11px; color: #9AA093; }
+.task-trend .note { margin: 14px 0 0; font-size: 12px; color: #9AA093; }
+
+@media (max-width: 760px) {
+  .tasks-page .page-head { flex-direction: column; align-items: flex-start; }
+  .task-stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .task-card { padding: 16px; }
+}

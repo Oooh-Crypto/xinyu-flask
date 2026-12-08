@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}登录 · 心屿{% endblock %}
+{% block content %}
+<section class="view active">
+  <div class="wrap auth-page">
+    <div class="auth-wrap">
+      <div class="auth-side">
+        <span class="eyebrow">Welcome back</span>
+        <h2>慢一点，<br>也能走到想去的地方。</h2>
+        <p class="lead">这里没有排名，也没有催促。今天只需要记录一件真实的小事，就已经算在照顾自己。</p>
+        <p class="disclaimer" style="max-width:32em;">心屿提供的是自我觉察工具与情绪记录，不提供诊断与治疗。如果这段时间很难熬，请优先联系学校心理中心或专业机构。</p>
+      </div>
+
+      <div class="card auth-card">
+        <h3>登录心屿</h3>
+        <div class="sub">用用户名或邮箱都行</div>
+        <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field" style="margin-top:0;">
+            <label for="account">用户名 / 邮箱</label>
+            <input id="account" name="account" type="text" value="{{ account or '' }}" required autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+          </div>
+          <button class="btn" type="submit">进入</button>
+        </form>
+        <div class="auth-links">
+          <a href="{{ url_for('auth.reset_password') }}">忘记密码？</a>
+          <a href="{{ url_for('auth.register') }}">注册新账号</a>
+        </div>
+        <p class="auth-note">演示账号：demo / demo1234　管理员：admin / admin1234</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

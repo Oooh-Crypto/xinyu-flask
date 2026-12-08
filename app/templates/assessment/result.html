@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}测评报告 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-result">
+  <div class="wrap" style="padding-top:52px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div>
+        <span class="eyebrow">Report</span>
+        <h2>你的情绪画像</h2>
+        <p class="muted" style="margin-top:6px;">{{ scale.name }} · {{ record.created_at.strftime('%Y-%m-%d') }} · 第 {{ record_no }} 次测评</p>
+      </div>
+      <a class="btn ghost" href="{{ url_for('assessment.center') }}">返回测评中心</a>
+    </div>
+
+    <div class="report-grid">
+      <div class="card ring-box">
+        <div class="inline" style="width:100%;justify-content:space-between;">
+          <span class="eyebrow" style="margin:0;">This time</span>
+          <span class="pill gray">第 {{ record_no }} 次</span>
+        </div>
+        <div class="ring-wrap" style="margin:18px auto 12px;">
+          <svg viewBox="0 0 220 220" role="img" aria-label="测评总分环形图">
+            <circle cx="110" cy="110" r="82" fill="none" stroke="#E4E9DC" stroke-width="14"/>
+            <circle cx="110" cy="110" r="82" fill="none"
+                    stroke="{{ level.color }}" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="515.4"
+                    stroke-dashoffset="{{ (515.4 * (1 - percent / 100))|round(1) }}"
+                    transform="rotate(-90 110 110)"/>
+          </svg>
+          <div class="ring-center">
+            <div class="serif" id="ringScore">{{ record.total_score }}</div>
+            <div class="muted" style="font-size:12px;">总分 / {{ scale.max_score }}</div>
+          </div>
+        </div>
+        <span class="{{ level.pill }}" id="levelPill">{{ level.label }}</span>
+        <p class="muted" id="levelIntro" style="text-align:center;margin-top:8px;">{{ intro }}</p>
+        <p class="muted" style="margin-top:auto;padding-top:16px;border-top:1px dashed var(--line);width:100%;text-align:center;font-size:11.5px;">
+          {% if delta is not none %}
+            较上次{{ '下降' if delta < 0 else ('上升' if delta > 0 else '持平') }} {{ delta|abs }} 分 · 连续记录 {{ nav_streak }} 天
+          {% else %}
+            这是第一次 {{ scale.code }} 记录 · 连续记录 {{ nav_streak }} 天
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:17px;">维度观察</h3>
+        <div class="dim" id="dims">
+          {% for d in dims %}
+          <div class="dim-row">
+            <div class="top"><span>{{ d.name }}</span><span>{{ d.value }}%</span></div>
+            <div class="progress"><i style="width:{{ d.value }}%"></i></div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <hr class="hr">
+        <h3 style="font-size:17px;">给你的三条建议</h3>
+        {% for a in advice %}
+        <div class="advice"><span class="no">{{ loop.index }}</span><p>{{ a }}</p></div>
+        {% endfor %}
+
+        {% if referral %}
+        <div class="referral" id="referral">
+          <span class="icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C5C3F" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/></svg>
+          </span>
+          <div>
+            <h4>需要有人陪你聊一聊吗</h4>
+            <p>学校心理中心可预约一次免费面谈{% if hotline %}；心理援助热线 {{ hotline }}{% else %}；心理援助热线由后台配置{% endif %}。若出现伤害自己的念头，请立即联系身边人或拨打 120。</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <p class="disclaimer">筛查结果不等于临床诊断，也不能替代专业评估。分数只描述最近两周的状态，不描述你这个人。</p>
+        <div class="inline" style="gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <span class="pill gray">学校心理中心 · 可预约一次面谈</span>
+          <span class="pill gray">心理援助热线 · 后台配置</span>
+          <span class="pill gray">紧急情况 · 拨打 120</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}AI 陪伴 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-companion">
+  <div class="wrap" style="padding-top:52px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div>
+        <span class="eyebrow">Companion</span>
+        <h2>AI 陪伴</h2>
+        <p class="muted" style="margin-top:6px;">它先听你说，再给一个小建议。不做诊断，也不推荐药物。</p>
+      </div>
+      <span class="pill warm">每小时 {{ chat_hourly_limit }} 条上限</span>
+    </div>
+
+    <div class="companion-wrap">
+      <div class="card sessions">
+        <h4>会话</h4>
+        <div class="session-item on"><span>当下的对话</span></div>
+        <div class="session-item" style="color:var(--ink3);"><span>＋ 新的对话（示例）</span></div>
+        <p class="muted" style="margin-top:auto;font-size:11.5px;">会话按用户隔离存储，管理员查看原文需工单与审计。</p>
+      </div>
+
+      <div class="card chat">
+        <div class="chat-head">
+          <div class="who"><span class="ava">屿</span><div><b style="font-size:13.5px;">小屿</b><br><span class="muted" style="font-size:11px;">倾听中 · 不评判</span></div></div>
+          <button class="btn plain" type="button" id="chatClear">清空会话</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+          {% for m in messages %}
+          <div class="msg {{ 'user' if m.role == 'user' }}">
+            <span class="ava" {% if m.role == 'user' %}style="background:linear-gradient(140deg,#C7B08D,#99784F);"{% endif %}>{{ me.avatar_char if m.role == 'user' else '屿' }}</span>
+            <div class="bubble{{ ' risk-card' if m.risk_flag and m.role == 'bot' }}">{{ m.content }}</div>
+          </div>
+          {% else %}
+          <div class="msg">
+            <span class="ava">屿</span>
+            <div class="bubble">晚上好。今天有什么想说的，都可以放在这里。不用组织语言，慢慢来。</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="quick">
+          <span class="chip" data-quick="我最近总是睡不好">我最近总是睡不好</span>
+          <span class="chip" data-quick="我一想到考试就心慌">一想到考试就心慌</span>
+          <span class="chip" data-quick="我不知道该从哪里开始">不知道从哪里开始</span>
+        </div>
+        <div class="chat-foot">
+          <textarea id="chatInput" rows="1" placeholder="说说此刻的感受…" maxlength="500"></textarea>
+          <button class="btn" type="button" id="chatSend">发送</button>
+        </div>
+      </div>
+    </div>
+    <p class="disclaimer">AI 陪伴不能替代心理咨询。若你出现伤害自己或他人的想法，请立即联系身边可信任的人、学校心理中心或拨打 120。</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

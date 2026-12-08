@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑内容' if item else '新增内容' }} · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-admin-content-form">
+  <div class="wrap" style="padding-top:52px;max-width:760px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div>
+        <span class="eyebrow">Admin · Content</span>
+        <h2>{{ '编辑内容' if item else '新增内容' }}</h2>
+        <p class="muted" style="margin-top:6px;">音频地址留空则前台只展示图文；填写时需指向站内 /static/ 下的文件。</p>
+      </div>
+      <a class="btn ghost" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+    </div>
+
+    <form class="card" method="post" style="padding:26px 26px 22px;"
+          action="{{ url_for('admin.content_form', content_id=item.id) if item else url_for('admin.content_form') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" type="text" name="title" maxlength="120" required
+               value="{{ form.title }}" placeholder="例如：雨落竹林">
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="category">分类</label>
+          <select id="category" name="category">
+            {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="cover_class">封面样式</label>
+          <select id="cover_class" name="cover_class">
+            {% for c in covers %}
+            <option value="{{ c }}" {{ 'selected' if form.cover_class == c }}>封面 {{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="duration_min">时长（分钟）</label>
+          <input id="duration_min" type="number" name="duration_min" min="1" max="180"
+                 value="{{ form.duration_min }}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">简介</label>
+        <textarea id="description" name="description" rows="3" maxlength="255"
+                  placeholder="一句话说明这段内容适合什么状态">{{ form.description }}</textarea>
+      </div>
+
+      <div class="field">
+        <label for="media_url">音频地址</label>
+        <input id="media_url" type="text" name="media_url" maxlength="255"
+               value="{{ form.media_url }}" placeholder="/static/audio/c1.wav">
+        <p class="muted" style="font-size:12px;margin-top:8px;">已有音频：c1 晨光苔径 · c2 雾湖松林 · c3 叶隙光束 · c4 雨幕 · c5 溪流 · c6 夜虫</p>
+      </div>
+
+      <div class="field">
+        <label for="status">状态</label>
+        <select id="status" name="status">
+          {% for value, label in statuses %}
+          <option value="{{ value }}" {{ 'selected' if form.status == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="inline" style="gap:10px;margin-top:22px;">
+        <button class="btn" type="submit">保存</button>
+        <a class="btn plain" href="{{ url_for('admin.dashboard') }}">取消</a>
+      </div>
+    </form>
+
+    {% if item %}
+    <form method="post" action="{{ url_for('admin.delete_content', content_id=item.id) }}"
+          onsubmit="return confirm('确认删除《{{ item.title }}》？该操作不可恢复。');"
+          style="margin-top:14px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="row-action warn" type="submit">删除该内容</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}个人中心 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-me">
+  <div class="wrap" style="padding-top:52px;">
+    <span class="eyebrow">Profile</span>
+    <h2>个人中心</h2>
+    <div class="me-grid">
+      <div class="card profile">
+        <span class="ava">{{ me.avatar_char }}</span>
+        <h3>{{ me.nickname }}</h3>
+        <span class="join">{{ me.created_at.strftime('%Y 年 %m 月') }}加入 · {{ '管理员' if me.is_admin else '注册用户' }}</span>
+        <div class="stats">
+          <div><b>{{ stats.checkin_days }}</b><span>打卡天数</span></div>
+          <div><b>{{ stats.diary_count }}</b><span>日记篇数</span></div>
+          <div><b>{{ stats.record_count }}</b><span>测评次数</span></div>
+        </div>
+        <div class="inline" style="margin-top:16px;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <span class="pill">连续 {{ stats.streak }} 天</span>
+          {% if me.is_admin %}<a class="pill warm" href="{{ url_for('admin.dashboard') }}" style="text-decoration:none;">后台管理</a>{% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:6px;">偏好与隐私</h3>
+        <form method="post" action="{{ url_for('main.save_preferences') }}" id="prefForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="daily_reminder" value="{{ '1' if me.daily_reminder else '0' }}">
+          <input type="hidden" name="show_alias" value="{{ '1' if me.show_alias else '0' }}">
+          <div class="setting-row">
+            <div class="l"><b>每日打卡提醒</b><span>每晚 21:30，只提醒一次</span></div>
+            <button class="switch {{ 'on' if me.daily_reminder }}" type="button" aria-label="每日打卡提醒开关" data-switch-form="prefForm"></button>
+          </div>
+        </form>
+        <form method="post" action="{{ url_for('main.save_preferences') }}" id="aliasForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="daily_reminder" value="{{ '1' if me.daily_reminder else '0' }}">
+          <input type="hidden" name="show_alias" value="{{ '1' if me.show_alias else '0' }}">
+          <div class="setting-row">
+            <div class="l"><b>树洞显示花名</b><span>关闭后仅自己可见发帖记录</span></div>
+            <button class="switch {{ 'on' if me.show_alias }}" type="button" aria-label="树洞花名开关" data-switch-form="aliasForm"></button>
+          </div>
+        </form>
+        <div class="setting-row">
+          <div class="l"><b>数据导出</b><span>生成打卡、日记与测评的 JSON 文件</span></div>
+          <a class="btn ghost" href="{{ url_for('main.export_data') }}" style="padding:8px 16px;">导出</a>
+        </div>
+
+        <hr class="hr">
+        <h3 style="font-size:17px;margin-bottom:6px;">账号</h3>
+        <a class="list-link" href="#password" style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-size:14px;color:inherit;text-decoration:none;"><span>修改密码</span><span>→</span></a>
+        <a class="list-link" href="{{ url_for('main.about') }}" style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-size:14px;color:inherit;text-decoration:none;"><span>隐私政策与免责声明</span><span>→</span></a>
+        <div class="list-link" data-toast="注销账号需 30 天冷静期，演示环境不执行" style="display:flex;justify-content:space-between;padding:12px 0;font-size:14px;cursor:pointer;"><span>注销账号（30 天冷静期）</span><span style="color:#A9755B;">→</span></div>
+
+        <div class="card soft" id="password" style="margin-top:18px;border-radius:16px;">
+          <b style="font-size:13px;">修改密码</b>
+          <form method="post" action="{{ url_for('auth.change_password') }}" style="margin-top:10px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+              <input name="old_password" type="password" placeholder="原密码" required>
+              <input name="new_password" type="password" placeholder="新密码（至少 6 位）" required>
+              <input name="confirm_password" type="password" placeholder="确认新密码" required>
+            </div>
+            <button class="btn ghost" type="submit" style="margin-top:12px;padding:8px 16px;">更新密码</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

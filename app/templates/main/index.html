@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}首页 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-home">
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">{{ today_label }}</span>
+        <h1>把情绪，<br>安放在一片林子里。</h1>
+        <p class="lead">今天不必很努力。先深呼吸，看看此刻的自己，再决定要不要记录下来。这里没有排名，也没有催促。</p>
+        <div class="hero-actions">
+          <a class="btn" href="{{ url_for('mood.checkin') }}">{{ '修改今天的心情' if today_ck else '记录今天的心情' }}</a>
+          <a class="btn ghost" href="{{ url_for('assessment.center') }}">做一次轻测评</a>
+        </div>
+        <div class="hero-meta">
+          <div><b>{{ streak }}</b><span>连续记录天数</span></div>
+          <div><b>{{ week_avg }}</b><span>本周平均情绪</span></div>
+          <div><b>{{ '%.1f'|format(sleep or 0) }}</b><span>昨夜睡眠小时</span></div>
+        </div>
+      </div>
+      <div class="scene">
+        <svg viewBox="0 0 520 452" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F7F4E9"/><stop offset="1" stop-color="#DEE8D4"/>
+            </linearGradient>
+            <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C3D3B3"/><stop offset="1" stop-color="#A9BF9C"/>
+            </linearGradient>
+            <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#9DB396"/><stop offset="1" stop-color="#87A081"/>
+            </linearGradient>
+            <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#708A6B"/><stop offset="1" stop-color="#546C55"/>
+            </linearGradient>
+          </defs>
+          <rect width="520" height="452" fill="url(#sky)"/>
+          <circle cx="382" cy="112" r="58" fill="#EADFBB" opacity=".55"/>
+          <circle cx="382" cy="112" r="38" fill="#E9D9AE"/>
+          <path d="M0 292c78-46 132-24 196-42 66-18 118-56 196-40 60 13 96 34 128 54V452H0z" fill="url(#h1)" opacity=".85"/>
+          <path d="M0 330c72-34 138-16 206-30 72-15 132-40 196-24 46 11 82 22 118 34V452H0z" fill="url(#h2)" opacity=".9"/>
+          <path d="M0 372c68-26 126-10 196-20 68-10 120-24 180-10 52 12 96 20 144 26V452H0z" fill="url(#h3)"/>
+          <g stroke="#F4F1E8" stroke-width="1.2" opacity=".35">
+            <path d="M40 260c40-10 80-8 120 2"/><path d="M320 246c46-8 86-4 128 10"/>
+          </g>
+          <g>
+            <path d="M96 322l26-62 26 62z" fill="#4E6650"/>
+            <path d="M92 344l30-72 30 72z" fill="#435B46"/>
+            <rect x="120" y="352" width="5" height="26" fill="#3C4F3F"/>
+            <path d="M420 306l22-54 22 54z" fill="#4A624C"/>
+            <rect x="440" y="330" width="4" height="22" fill="#3C4F3F"/>
+          </g>
+          <g fill="#3F5742" opacity=".7">
+            <circle cx="70" cy="170" r="2"/><circle cx="86" cy="164" r="1.6"/>
+            <circle cx="58" cy="182" r="1.4"/><circle cx="104" cy="180" r="1.2"/>
+          </g>
+          <g stroke="#F7F4EA" stroke-width="1.4" fill="none" opacity=".55">
+            <path d="M210 168c6-6 14-6 20 0"/><path d="M238 158c5-5 12-5 17 0"/>
+          </g>
+        </svg>
+        <div class="quote">
+          <p>“林子里没有必须走的路，<br>只有你此刻想走的那一条。”</p>
+          <span>心屿 · 今日寄语</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-grid">
+      <div class="status-card">
+        <span class="lbl">今日状态</span>
+        <div class="inline">
+          {% if today_ck %}
+          <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+            <circle cx="23" cy="23" r="21" fill="{{ mood.color }}"/>
+            <circle cx="16" cy="20" r="2.2" fill="#3A5140"/><circle cx="30" cy="20" r="2.2" fill="#3A5140"/>
+            <path d="{{ mood.mouth }}" stroke="#3A5140" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          {% else %}
+          <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+            <circle cx="23" cy="23" r="21" fill="#DCE7CF"/>
+            <circle cx="16" cy="20" r="2.2" fill="#3A5140"/><circle cx="30" cy="20" r="2.2" fill="#3A5140"/>
+            <path d="M16 29c4 4 10 4 14 0" stroke="#3A5140" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          {% endif %}
+          <div>
+            <div class="big">{{ mood.label if today_ck else '还没有打卡' }}</div>
+            <div class="sub">{{ ('今天已记录 · ' ~ today_ck.emotion) if today_ck else '今天的心情，值得被记下' }}</div>
+          </div>
+        </div>
+        <a class="btn ghost" href="{{ url_for('mood.checkin') }}" style="align-self:flex-start;margin-top:4px;">{{ '修改今天的记录' if today_ck else '去打卡' }}</a>
+      </div>
+      <div class="status-card">
+        <span class="lbl">连续记录</span>
+        <div class="big">{{ streak }} 天</div>
+        <div class="sub">{{ '保持住这个节奏' if streak >= 7 else '从今天开始也可以' }}</div>
+        <div class="progress" style="margin-top:auto;"><i style="width:{{ [68, streak * 5]|min }}%"></i></div>
+      </div>
+      <div class="status-card">
+        <span class="lbl">本周平均</span>
+        <div class="big">{{ week_avg }} / 5</div>
+        <div class="sub">{{ '整体偏向平静' if week_avg >= 3.5 else '这周有点辛苦' }}</div>
+        <div class="progress" style="margin-top:auto;"><i style="width:{{ (week_avg / 5 * 100)|round|int }}%"></i></div>
+      </div>
+      <div class="status-card">
+        <span class="lbl">昨夜睡眠</span>
+        <div class="big">{{ '%.1f'|format(sleep or 0) }} h</div>
+        <div class="sub">{{ '睡眠是情绪的地基' if sleep else '还没有记录睡眠' }}</div>
+        <div class="progress" style="margin-top:auto;"><i style="width:{{ [(sleep or 0) / 8 * 100, 100]|min|round|int }}%"></i></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="sec-head" style="margin-bottom:10px;">
+          <div>
+            <span class="eyebrow">Trend</span>
+            <h2 style="font-size:22px;">近 7 天情绪走势</h2>
+          </div>
+          <p>缺失日期保留断点，不做插值</p>
+        </div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 720 220" role="img" aria-label="近七天情绪走势折线图">
+            <g stroke="#DCE3D4" stroke-width="1">
+              <line x1="40" y1="40" x2="690" y2="40"/>
+              <line x1="40" y1="85" x2="690" y2="85"/>
+              <line x1="40" y1="130" x2="690" y2="130"/>
+              <line x1="40" y1="175" x2="690" y2="175"/>
+            </g>
+            <g fill="#93A08F" font-size="11" font-family="Noto Sans SC">
+              <text x="12" y="44">5</text><text x="12" y="89">4</text>
+              <text x="12" y="134">3</text><text x="12" y="179">2</text>
+            </g>
+            {% for path in chart.paths %}
+            <path d="{{ path }}" stroke="#4F6B52" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+            {% endfor %}
+            {% for p in chart.points %}
+            <circle cx="{{ p.x }}" cy="{{ p.y }}" r="{{ 4.6 if p.score == 5 else 4 }}"
+                    fill="{{ '#BF8A6A' if p.score == 5 else '#4F6B52' }}"/>
+            {% endfor %}
+            <g fill="#93A08F" font-size="11" font-family="Noto Sans SC" text-anchor="middle">
+              {% for l in chart.labels %}<text x="{{ l.x }}" y="214">{{ l.text }}</text>{% endfor %}
+            </g>
+            {% if chart.empty %}<text x="360" y="120" fill="#93A08F" font-size="12" text-anchor="middle">还没有足够的数据，先记录几天吧</text>{% endif %}
+          </svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:#4F6B52"></i>每日情绪分值</span>
+          <span><i style="background:#BF8A6A"></i>本周峰值</span>
+          <a class="muted" href="{{ url_for('stats.dashboard') }}" style="margin-left:auto;text-decoration:none;">查看完整数据 →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">For you</span>
+          <h2>此刻，也许适合这些</h2>
+        </div>
+        <p>按今天的情绪标签匹配</p>
+      </div>
+      <div class="grid g3">
+        {% for item in recs %}
+        <div class="content-card card">
+          <div class="cover {{ item.cover_class }}">
+            <span class="dur">{{ item.duration_min }} 分钟</span>
+            <span class="cat">{{ item.category }}</span>
+          </div>
+          <div class="content-body">
+            <h4>{{ item.title }}</h4>
+            <p>{{ item.description }}</p>
+            <a class="btn plain" href="{{ url_for('healing.index', cat=item.category) }}" style="align-self:flex-start;padding-left:0;">去听听 →</a>
+          </div>
+        </div>
+        {% else %}
+        <p class="empty">内容库正在整理，晚点再来看看。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

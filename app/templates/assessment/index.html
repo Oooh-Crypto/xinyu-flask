@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}心理测评 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-assess">
+  <div class="wrap" style="padding-top:52px;">
+    <span class="eyebrow">Assessment</span>
+    <h2>心理测评</h2>
+    <p class="lead" style="margin-top:8px;">用几分钟，把模糊的感受变成可以看见的分数。所有结果仅作自我了解，不构成诊断。</p>
+
+    <div class="grid g3" style="margin-top:28px;">
+      {% for s in scales %}
+      <div class="card scale-card">
+        <div class="tagline">
+          <span class="pill {{ 'gray' if s.is_custom }}">{{ s.tagline }}</span>
+          <span class="muted">{{ s.question_count }} 题 · 约 {{ (s.question_count * 0.35)|round|int }} 分钟</span>
+        </div>
+        <h3>{{ s.name }}</h3>
+        <p class="desc">{{ s.description }}</p>
+        <div class="foot">
+          <span class="muted">总分 0–{{ s.max_score }}</span>
+          <a class="btn {{ 'ghost' if s.is_custom }}" href="{{ url_for('assessment.quiz', code=s.code) }}">开始</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="section" style="margin-top:40px;">
+      <div class="sec-head">
+        <div><span class="eyebrow">History</span><h2 style="font-size:22px;">历史记录</h2></div>
+        <p>分数变化比单次分数更值得看</p>
+      </div>
+      <div class="card">
+        {% for r in records %}
+        <div class="history-row">
+          <div class="name">
+            <b>{{ r.scale.name }}</b><br>
+            <span class="muted">{{ r.created_at.strftime('%Y-%m-%d') }} · 第 {{ numbers[r.id] }} 次</span>
+          </div>
+          <div class="progress" style="width:180px;">
+            <i style="width:{{ (r.total_score / (r.scale.max_score or 1) * 100)|round|int }}%"></i>
+          </div>
+          <div class="score">{{ r.total_score }}</div>
+          <span class="{{ level_info(r.level).pill }}">{{ level_info(r.level).label }}</span>
+          <a class="btn plain" href="{{ url_for('assessment.result', record_id=r.id) }}">查看</a>
+        </div>
+        {% else %}
+        <p class="empty">还没有测评记录。选一个量表，先做一次。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

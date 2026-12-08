@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ scale.name }} · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-quiz">
+  <div class="wrap" style="padding-top:52px;">
+    <form class="quiz-card card" method="post" id="quizForm"
+          action="{{ url_for('assessment.quiz', code=scale.code) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="inline" style="justify-content:space-between;">
+        <span class="qnum" id="qProgress">第 1 / {{ questions|length }} 题</span>
+        <span class="pill gray">{{ scale.code }} · 回顾最近两周</span>
+      </div>
+      <div class="progress" style="margin-top:14px;"><i id="quizBar" style="width:{{ (100 / (questions|length or 1))|round|int }}%"></i></div>
+      <p class="qtext" id="qText">加载题目中…</p>
+      <div class="options" id="qOptions"></div>
+      <div class="quiz-foot">
+        <button class="btn plain" type="button" id="qPrev">← 上一题</button>
+        <span class="muted" id="qHint">选择最接近的一项</span>
+        <button class="btn" type="button" id="qNext">下一题</button>
+      </div>
+      <div id="answerInputs"></div>
+    </form>
+    <p class="disclaimer" style="text-align:center;">答案没有对错。若某题让你不舒服，可以随时退出。</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="quizData">
+{{ {'questions': questions|map(attribute='text')|list, 'options': options, 'scale': scale.code}|tojson }}
+</script>
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

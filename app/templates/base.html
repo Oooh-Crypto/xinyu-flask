@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}心屿 · 心理疗愈平台{% endblock %}</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}?v=7">
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ================= 顶部导航 ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 41c0-9 4-15 12-18-1 8-5 14-12 17z" fill="#7C9475"/>
+        <path d="M24 41c0-8-4-13-11-16 1 7 4 13 11 15z" fill="#9DB396"/>
+        <path d="M24 41V22" stroke="#3A5140" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M24 26c3-3 6-4 9-3-1 4-4 6-9 5z" fill="#B9CBA8"/>
+      </svg>
+      <span class="name serif">心屿</span>
+      <span class="dot"></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="{{ url_for('main.index') }}" class="{{ 'on' if active == 'home' }}">首页</a>
+      <a href="{{ url_for('mood.checkin') }}" class="{{ 'on' if active == 'checkin' }}">情绪打卡</a>
+      <a href="{{ url_for('diary.index') }}" class="{{ 'on' if active == 'diary' }}">日记</a>
+      <a href="{{ url_for('assessment.center') }}" class="{{ 'on' if active == 'assess' }}">测评</a>
+      <a href="{{ url_for('healing.index') }}" class="{{ 'on' if active == 'healing' }}">疗愈内容</a>
+      <a href="{{ url_for('tasks.index') }}" class="{{ 'on' if active == 'tasks' }}">成长任务</a>
+      <a href="{{ url_for('companion.index') }}" class="{{ 'on' if active == 'companion' }}">AI 陪伴</a>
+      <a href="{{ url_for('community.treehole') }}" class="{{ 'on' if active == 'treehole' }}">树洞</a>
+      <a href="{{ url_for('stats.dashboard') }}" class="{{ 'on' if active == 'stats' }}">数据</a>
+    </nav>
+    {% if me %}
+    <a class="userchip" href="{{ url_for('main.profile') }}" style="text-decoration:none;color:inherit;">
+      <span class="ava">{{ me.avatar_char }}</span>
+      <span class="meta"><b>{{ me.nickname }}</b><span>连续记录 {{ nav_streak }} 天</span></span>
+    </a>
+    {% else %}
+    <div class="userchip">
+      <a class="btn ghost" href="{{ url_for('auth.login') }}" style="padding:7px 16px;">登录</a>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<main id="app">
+{% block content %}{% endblock %}
+</main>
+
+<!-- ================= 音频播放条 ================= -->
+<div class="player" id="player">
+  <button class="pbtn" id="playerToggle" aria-label="播放或暂停">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <div class="info"><b id="playerTitle">4-7-8 呼吸练习</b><div class="bar"><i id="playerBar"></i></div></div>
+  <span class="time" id="playerTime">00:00 / 06:00</span>
+  <button class="btn plain" id="playerClose" aria-label="关闭播放器">✕</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- ================= 移动端标签栏 ================= -->
+<nav class="tabbar" id="tabbar">
+  <a href="{{ url_for('main.index') }}" class="{{ 'on' if active == 'home' }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg><span>首页</span>
+  </a>
+  <a href="{{ url_for('mood.checkin') }}" class="{{ 'on' if active == 'checkin' }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M9 14c2 2 4 2 6 0"/></svg><span>打卡</span>
+  </a>
+  <a href="{{ url_for('assessment.center') }}" class="{{ 'on' if active == 'assess' }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg><span>测评</span>
+  </a>
+  <a href="{{ url_for('companion.index') }}" class="{{ 'on' if active == 'companion' }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16v10H9l-5 4z"/></svg><span>陪伴</span>
+  </a>
+  <a href="{{ url_for('main.profile') }}" class="{{ 'on' if active == 'me' }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c2-4 5-6 8-6s6 2 8 6"/></svg><span>我的</span>
+  </a>
+</nav>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>心屿 · 心理疗愈平台 · Flask + MySQL</span>
+    <span>数据仅用于你个人的趋势回顾，不参与排名</span>
+    {% if me and me.is_admin %}
+    <a href="{{ url_for('admin.dashboard') }}">后台管理</a>
+    {% else %}
+    <a href="{{ url_for('main.about') }}">关于与免责声明</a>
+    {% endif %}
+  </div>
+</footer>
+
+<div id="flash-box" class="flash-box">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="flash-item" data-category="{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}?v=3"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

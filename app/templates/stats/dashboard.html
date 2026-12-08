@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}数据看板 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-stats">
+  <div class="wrap" style="padding-top:52px;">
+    <span class="eyebrow">Insight</span>
+    <h2>情绪数据</h2>
+    <p class="lead" style="margin-top:8px;">看看这段时间的节奏。分数只是描述状态，不描述你这个人。</p>
+
+    <div class="mini-stats">
+      <div class="mini-stat"><b>{{ summary.checkin_days }}</b><span>累计打卡天数</span></div>
+      <div class="mini-stat"><b>{{ summary.streak }}</b><span>当前连续天数</span></div>
+      <div class="mini-stat"><b>{{ week_avg }}</b><span>近 7 天平均</span></div>
+      <div class="mini-stat"><b>{{ summary.diary_count }}</b><span>日记篇数</span></div>
+    </div>
+
+    <div class="section" style="margin-top:32px;">
+      <div class="card">
+        <div class="sec-head" style="margin-bottom:10px;">
+          <div><span class="eyebrow">Trend</span><h3 style="font-size:20px;">近 14 天情绪走势</h3></div>
+          <p>缺失日期保留断点，不做插值</p>
+        </div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 720 220" role="img" aria-label="近十四天情绪走势折线图">
+            <g stroke="#DCE3D4" stroke-width="1">
+              <line x1="40" y1="40" x2="690" y2="40"/>
+              <line x1="40" y1="85" x2="690" y2="85"/>
+              <line x1="40" y1="130" x2="690" y2="130"/>
+              <line x1="40" y1="175" x2="690" y2="175"/>
+            </g>
+            <g fill="#93A08F" font-size="11" font-family="Noto Sans SC">
+              <text x="12" y="44">5</text><text x="12" y="89">4</text>
+              <text x="12" y="134">3</text><text x="12" y="179">2</text>
+            </g>
+            {% for path in chart.paths %}
+            <path d="{{ path }}" stroke="#4F6B52" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+            {% endfor %}
+            {% for p in chart.points %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="3.4" fill="#4F6B52"/>{% endfor %}
+            <g fill="#93A08F" font-size="10" font-family="Noto Sans SC" text-anchor="middle">
+              {% for l in chart.labels %}
+                {% if loop.index0 % 2 == 0 %}<text x="{{ l.x }}" y="214">{{ l.text }}</text>{% endif %}
+              {% endfor %}
+            </g>
+          </svg>
+        </div>
+        <div class="legend"><span><i style="background:#4F6B52"></i>每日情绪分值</span></div>
+      </div>
+    </div>
+
+    <div class="section" style="margin-top:32px;">
+      <div class="sec-head">
+        <div><span class="eyebrow">Calendar</span><h3 style="font-size:20px;">情绪日历 · {{ month_label }}</h3></div>
+        <p>颜色越深，分值越高</p>
+      </div>
+      <div class="card">
+        <div class="calendar">
+          {% for w in ['一', '二', '三', '四', '五', '六', '日'] %}<div class="wd">周{{ w }}</div>{% endfor %}
+          {% for d in calendar %}
+          <div class="cal-day {{ '' if d.in_month else 'out' }} {{ 'today' if d.is_today }} {{ ('s' ~ d.score) if d.score }}">
+            <span class="d">{{ d.day }}</span>
+            {% if d.score %}<span class="m">{{ d.emotion }} · {{ d.score }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="inline" style="gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <span class="muted" style="font-size:11.5px;">颜色说明：</span>
+          <span class="pill gray">1 很低落</span>
+          <span class="pill gray">2 低落</span>
+          <span class="pill gray">3 一般</span>
+          <span class="pill gray">4 还不错</span>
+          <span class="pill">5 很好</span>
+          <a class="muted" href="{{ url_for('mood.checkin') }}" style="margin-left:auto;font-size:12px;text-decoration:none;">去记录今天 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

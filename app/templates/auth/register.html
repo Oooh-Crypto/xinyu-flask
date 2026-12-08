@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}注册 · 心屿{% endblock %}
+{% block content %}
+<section class="view active">
+  <div class="wrap auth-page">
+    <div class="auth-wrap">
+      <div class="auth-side">
+        <span class="eyebrow">Join us</span>
+        <h2>给自己一片<br>可以停一停的地方。</h2>
+        <p class="lead">注册后可以记录情绪、写日记、做轻测评。所有记录默认仅自己可见，随时可以导出或删除。</p>
+        <p class="disclaimer" style="max-width:32em;">我们不会把你的记录用于排名或推荐广告。</p>
+      </div>
+
+      <div class="card auth-card">
+        <h3>创建账号</h3>
+        <div class="sub">一分钟就好</div>
+        {% if errors %}
+        <div class="auth-errors">
+          {% for e in errors %}<p>· {{ e }}</p>{% endfor %}
+        </div>
+        {% endif %}
+        <form method="post" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-row">
+            <div class="field" style="margin-top:0;">
+              <label for="username">用户名</label>
+              <input id="username" name="username" type="text" value="{{ form.username if form }}" required>
+            </div>
+            <div class="field" style="margin-top:0;">
+              <label for="nickname">昵称</label>
+              <input id="nickname" name="nickname" type="text" value="{{ form.nickname if form }}" placeholder="树洞里会用到花名">
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input id="email" name="email" type="email" value="{{ form.email if form }}" required>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="password">密码</label>
+              <input id="password" name="password" type="password" required>
+            </div>
+            <div class="field">
+              <label for="confirm">确认密码</label>
+              <input id="confirm" name="confirm" type="password" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">注册并开始</button>
+        </form>
+        <div class="auth-links">
+          <a href="{{ url_for('auth.login') }}">已有账号，去登录</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}回收站 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-trash">
+  <div class="wrap" style="padding-top:52px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div>
+        <span class="eyebrow">Trash</span>
+        <h2>回收站</h2>
+        <p class="muted" style="margin-top:6px;">删除的日记在这里保留 30 天，过期自动清理。</p>
+      </div>
+      <a class="btn ghost" href="{{ url_for('diary.index') }}">返回日记</a>
+    </div>
+
+    <div class="card">
+      {% for d in entries %}
+      <div class="trash-line">
+        <div>
+          <b style="font-size:14px;">{{ d.title }}</b>
+          <div class="muted" style="font-size:12px;">{{ d.deleted_at|ago }} 删除 · {{ (d.content or '')[:40] }}…</div>
+        </div>
+        <form method="post" action="{{ url_for('diary.restore', diary_id=d.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn ghost" type="submit" style="padding:7px 14px;">恢复</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="empty">回收站是空的。</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

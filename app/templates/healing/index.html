@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}疗愈内容 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-healing">
+  <div class="wrap" style="padding-top:52px;">
+    <span class="eyebrow">Healing</span>
+    <h2>疗愈内容</h2>
+    <p class="lead" style="margin-top:8px;">音频与短文都来自授权或自制素材，只在这里播放，不提供下载。</p>
+    <div class="filters" style="margin-top:24px;" id="catFilters">
+      <a class="chip {{ 'on' if cat == '全部' }}" href="{{ url_for('healing.index') }}">全部</a>
+      {% for c in categories %}
+      <a class="chip {{ 'on' if cat == c }}" href="{{ url_for('healing.index', cat=c) }}">{{ c }}</a>
+      {% endfor %}
+    </div>
+    <div class="grid g3" id="contentGrid">
+      {% for item in items %}
+      <div class="content-card card">
+        <div class="cover {{ item.cover_class }}">
+          <span class="dur">{{ item.duration_min }} 分钟</span>
+          <span class="cat">{{ item.category }}</span>
+          <button class="play" type="button" data-id="{{ item.id }}"
+                  data-title="{{ item.title }}" data-dur="{{ item.duration_min }}"
+                  data-src="{{ item.media_url or '' }}"
+                  aria-label="播放 {{ item.title }}">
+            <svg viewBox="0 0 24 24" fill="#3A5140"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+        <div class="content-body">
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.description }}</p>
+          <div class="inline" style="justify-content:space-between;margin-top:auto;padding-top:10px;">
+            <span class="muted">适用于 {{ item.category }}</span>
+            <button class="btn plain fav-btn {{ 'fav' if item.id in fav_ids }}" type="button"
+                    data-id="{{ item.id }}" style="padding:4px 8px;">
+              {{ '已收藏' if item.id in fav_ids else '收藏' }}
+            </button>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <p class="empty">这个分类还没有内容，换一个看看。</p>
+      {% endfor %}
+    </div>
+    <p class="disclaimer">音频为站内自制的环境音，循环播放，仅供在线聆听，不提供下载。</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/healing.js') }}"></script>
+{% endblock %}

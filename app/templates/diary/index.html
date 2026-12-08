@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}心情日记 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-diary">
+  <div class="wrap" style="padding-top:52px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div>
+        <span class="eyebrow">Journal</span>
+        <h2>心情日记</h2>
+        <p class="muted" style="margin-top:6px;">默认仅自己可见，删除后可在回收站保留 30 天。</p>
+      </div>
+      <form class="search" method="get" action="{{ url_for('diary.index') }}" style="width:260px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input name="q" value="{{ q }}" type="text" placeholder="搜索标题或内容">
+      </form>
+    </div>
+
+    <div class="diary-top">
+      <div class="card" style="padding:0;">
+        <div style="padding:8px 26px;">
+          {% for d in entries %}
+          <div class="entry">
+            <div class="date"><b>{{ d.created_at.day }}</b><span>{{ d.created_at.month }}月</span></div>
+            <div class="body">
+              <div class="inline" style="justify-content:space-between;">
+                <h4>{{ d.title }}</h4>
+                <div class="inline" style="gap:6px;">
+                  {% if d.is_pinned %}<span class="pill">置顶</span>{% endif %}
+                  <span class="pill gray">仅自己可见</span>
+                </div>
+              </div>
+              <p>{{ d.content }}</p>
+              <div class="tags">
+                {% for t in (d.tags or '日常').split(',') %}<span class="pill gray">{{ t }}</span>{% endfor %}
+                <span class="muted" style="font-size:11px;margin-left:auto;">{{ d.created_at|ago }}</span>
+              </div>
+              <div class="inline" style="justify-content:flex-end;margin-top:10px;">
+                <form method="post" action="{{ url_for('diary.delete', diary_id=d.id) }}"
+                      data-confirm="移入回收站后 30 天内仍可恢复，确定吗？">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="link-btn" type="submit">移入回收站</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <p class="empty">还没有日记。写一句今天发生的事，就算开始。</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <form class="card" method="post" action="{{ url_for('diary.create') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <span class="lbl muted" style="font-size:12px;">写一篇新的</span>
+        <div class="field" style="margin-top:10px;">
+          <input name="title" id="diaryTitle" type="text" placeholder="给今天起个标题" maxlength="120" required>
+        </div>
+        <div class="field">
+          <textarea name="content" id="diaryContent" rows="6" placeholder="今天发生了什么？你当时是什么感觉？" required></textarea>
+        </div>
+        <div class="field">
+          <label>标签</label>
+          <div class="emotion-wrap" id="diaryTags">
+            {% for tag in tags %}
+            <label class="chip chip-check"><input type="checkbox" name="tags" value="{{ tag }}">{{ tag }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="inline" style="justify-content:space-between;margin-top:18px;">
+          <span class="muted" id="diaryCount">0 字</span>
+          <button class="btn" type="submit">保存日记</button>
+        </div>
+        {% if trash_count %}
+        <a class="muted" href="{{ url_for('diary.trash') }}" style="display:inline-block;margin-top:14px;font-size:12px;text-decoration:none;">回收站里有 {{ trash_count }} 篇 →</a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/diary.js') }}"></script>
+{% endblock %}

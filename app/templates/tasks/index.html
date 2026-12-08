@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}成长任务 · 心屿{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap page tasks-page">
+  <header class="page-head">
+    <div>
+      <h1 class="serif">今天，先做一件小事</h1>
+      <p class="sub">不需要变好一点，只需要完成一件 5 分钟的事。{{ data.date.strftime('%m 月 %d 日') }} 的三件小事如下。</p>
+    </div>
+    <div class="task-points">
+      <b>{{ stats.today_points }}</b>
+      <span>今日积分</span>
+    </div>
+  </header>
+
+  <section class="task-progress card">
+    <div class="tp-meta">
+      <span>今日进度 {{ data.done }}/{{ data.total }}</span>
+      <span>{{ data.percent }}%</span>
+    </div>
+    <div class="tp-bar"><i id="taskBar" style="width: {{ data.percent }}%"></i></div>
+    <p class="tp-hint" id="taskHint">
+      {% if data.done == 0 %}从看起来最容易的那一件开始就好。{% elif data.done < data.total %}已经开始了，剩下的一点也不急。{% else %}三件都完成了，今天可以安心收尾。{% endif %}
+    </p>
+  </section>
+
+  <section class="task-list" id="taskList">
+    {% for item in data['items'] %}
+    <article class="task-card card {{ 'done' if item.done }}" data-task="{{ item.id }}">
+      <button class="task-check" data-toggle="{{ item.id }}" aria-pressed="{{ 'true' if item.done else 'false' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+      </button>
+      <div class="task-body">
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.detail }}</p>
+        <div class="task-meta">
+          <span class="pill">{{ item.category }}</span>
+          <span>约 {{ item.minutes }} 分钟</span>
+          <span>+{{ item.points }} 分</span>
+          {% if item.done_at %}<span class="done-at">{{ item.done_at }} 完成</span>{% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="task-stats">
+    <div class="card stat">
+      <span>累计完成</span><b>{{ stats.total_done }}</b><i>件小事</i>
+    </div>
+    <div class="card stat">
+      <span>连续行动</span><b>{{ stats.streak }}</b><i>天</i>
+    </div>
+    <div class="card stat">
+      <span>近 7 天</span><b>{{ stats.week_done }}</b><i>件</i>
+    </div>
+  </section>
+
+  <section class="card task-trend">
+    <h3 class="serif">近 7 天的行动</h3>
+    <div class="trend-bars">
+      {% set peak = stats.trend|map(attribute='count')|max %}
+      {% for t in stats.trend %}
+      <div class="tb-col" title="{{ t.label }} 完成 {{ t.count }} 件">
+        <i style="height: {{ 8 + (t.count * 72 / peak if peak else 0) }}px"></i>
+        <span>{{ t.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="note">任务只是自我照看的提示，完不成也不会被扣分或排名。</p>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

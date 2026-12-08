@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}页面走丢了 · 心屿{% endblock %}
+{% block content %}
+<section class="view active">
+  <div class="wrap" style="padding:90px 0;max-width:640px;text-align:center;">
+    <span class="eyebrow" style="justify-content:center;">404</span>
+    <h2 style="font-size:34px;margin:14px 0 10px;">这条小路暂时没有通。</h2>
+    <p class="lead">可能是链接写错了，或者内容已经被移到别处。先回到有灯光的地方。</p>
+    <div class="inline" style="justify-content:center;gap:12px;margin-top:24px;">
+      <a class="btn" href="{{ url_for('main.index') }}">回到首页</a>
+      <a class="btn ghost" href="{{ url_for('mood.checkin') }}">记录今天</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

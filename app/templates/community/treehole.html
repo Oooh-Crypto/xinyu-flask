@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}树洞 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-treehole">
+  <div class="wrap" style="padding-top:52px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div>
+        <span class="eyebrow">Tree hole</span>
+        <h2>树洞</h2>
+        <p class="muted" style="margin-top:6px;">用花名说话，不显示身份。这里没有私信，也没有关注。</p>
+      </div>
+      <span class="pill">共 {{ today_count }} 条公开帖子</span>
+    </div>
+
+    <div class="treehole-grid">
+      <div>
+        <form class="card" style="margin-bottom:18px;" method="post" action="{{ url_for('community.create_post') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="inline" style="justify-content:space-between;">
+            <span class="muted" style="font-size:12.5px;">以「{{ alias }}」的身份发布</span>
+            <span class="muted" style="font-size:11.5px;">发布前会自动检测风险表述</span>
+          </div>
+          <div class="field">
+            <textarea name="content" id="postInput" rows="3" placeholder="匿名说一句，不用怕被认出来。" maxlength="2000" required></textarea>
+          </div>
+          <div class="inline" style="justify-content:space-between;">
+            <div class="emotion-wrap" style="margin-top:0;">
+              {% for tag in tags %}
+              <label class="chip chip-check"><input type="checkbox" name="tags" value="{{ tag }}">{{ tag }}</label>
+              {% endfor %}
+            </div>
+            <button class="btn" type="submit">发布</button>
+          </div>
+        </form>
+
+        <div id="postList">
+          {% for p in posts %}
+          <div class="card post" style="margin-bottom:16px;">
+            <div class="post-head">
+              <span class="alias {{ p.avatar_key }}">{{ (p.alias or '匿')[:1] }}</span>
+              <div class="who"><b>{{ p.alias }}</b><span>{{ p.created_at|ago }}</span></div>
+              <span class="pill" style="margin-left:auto;">{{ '待复审' if p.status == 'pending' else '匿名' }}</span>
+            </div>
+            <h4>{{ p.title }}</h4>
+            <p>{{ p.content }}</p>
+            <div class="tags">
+              {% for t in (p.tags or '').split(',') %}<span class="pill gray">{{ t }}</span>{% endfor %}
+            </div>
+            <div class="actions">
+              <button class="iconbtn like-btn {{ 'liked' if p.id in liked_ids }}" type="button"
+                      data-id="{{ p.id }}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20c-6-4-8-7-8-10a4 4 0 018-2 4 4 0 018 2c0 3-2 6-8 10z"/></svg>
+                <span class="like-count">{{ p.like_count }}</span>
+              </button>
+              <button class="iconbtn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
+                <span>{{ p.comments.count() }}</span>
+              </button>
+              <button class="iconbtn report-btn" type="button" data-id="{{ p.id }}" style="margin-left:auto;"><span>举报</span></button>
+            </div>
+            {% for c in p.comments.all() %}
+            <div class="comment">
+              <span class="alias {{ p.avatar_key }}" style="width:24px;height:24px;font-size:10px;">{{ (c.alias or '匿')[:1] }}</span>
+              <div><b>{{ c.alias }}</b>：{{ c.content }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="empty">还没有人说话，你可以是第一个。</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card soft">
+        <h3 style="font-size:16px;">树洞公约</h3>
+        <p class="muted" style="font-size:12.5px;margin-top:8px;">不评判、不劝“想开点”、不追问隐私。被举报三次的帖子会下线，被举报五次以上的账号会禁言 7 天。</p>
+        <hr class="hr">
+        <h3 style="font-size:16px;">如果撑不住了</h3>
+        <p class="muted" style="font-size:12.5px;margin-top:8px;">树洞不是急救通道。出现伤害自己的念头时，请直接联系学校心理中心或拨打 120。</p>
+        <hr class="hr">
+        <p class="muted" style="font-size:11.5px;">匿名不等于无痕：后台保留发布者 ID 用于安全跟进，前台永不展示。</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/treehole.js') }}"></script>
+{% endblock %}

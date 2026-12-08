@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}关于心屿 · 心屿{% endblock %}
+{% block content %}
+<section class="view active">
+  <div class="wrap" style="padding-top:56px;">
+    <span class="eyebrow">About</span>
+    <h1 style="font-size:34px;line-height:1.5;">一个不催促你的<br>情绪记录空间。</h1>
+    <p class="lead" style="margin-top:16px;">心屿把“记录、理解、被陪伴”拆成几件小事：每天一次情绪打卡、一篇只给自己看的日记、一份轻量的测评，以及几段可以随时打开的呼吸练习。</p>
+
+    <div class="grid g3" style="margin-top:36px;">
+      <div class="card">
+        <span class="eyebrow">01</span>
+        <h3 style="font-size:18px;margin:10px 0 6px;">记录</h3>
+        <p class="muted">情绪分值与标签，配合睡眠、日记，构成一条可以回看的线。缺失的日期保留断点，不替你编造。</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">02</span>
+        <h3 style="font-size:18px;margin:10px 0 6px;">理解</h3>
+        <p class="muted">PHQ-9 与 GAD-7 只做筛查，不做诊断。分数用于观察变化，而不是给自己贴标签。</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">03</span>
+        <h3 style="font-size:18px;margin:10px 0 6px;">被陪伴</h3>
+        <p class="muted">AI 陪伴先倾听再给建议，遇到危机表述会立刻转向现实支持；树洞用花名说话，不显示身份。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:36px;">
+      <h3 style="font-size:18px;">技术实现</h3>
+      <p class="muted" style="margin-top:8px;">Flask 应用工厂 + 蓝图分层；Flask-SQLAlchemy 管理模型；MySQL 由 Navicat 建库与查询；模板与静态资源分离，复用同一套设计语言。</p>
+      <hr class="hr">
+      <h3 style="font-size:18px;">免责声明</h3>
+      <p class="muted" style="margin-top:8px;">本站内容不构成医疗建议或心理诊断。若你出现伤害自己或他人的念头，请立即联系身边可信任的人、学校心理中心，或拨打 120。心理援助热线由后台配置，不在页面中硬编码。</p>
+      <a class="btn ghost" href="{{ url_for('main.index') }}" style="margin-top:16px;">回到首页</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

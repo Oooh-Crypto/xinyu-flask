@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}后台管理 · 心屿{% endblock %}
+{% block content %}
+<section class="view active" id="view-admin">
+  <div class="wrap" style="padding-top:52px;">
+    <div class="sec-head" style="align-items:flex-start;">
+      <div><span class="eyebrow">Admin</span><h2>后台管理</h2><p class="muted" style="margin-top:6px;">内容、量表、审核与数据看板。查看用户原文需工单与审计。</p></div>
+      <a class="btn ghost" href="{{ url_for('main.index') }}">返回前台</a>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card"><span class="num">{{ stats.active_users }}</span><span class="cap">活跃用户</span></div>
+      <div class="card stat-card"><span class="num">{{ stats.checkin_rate }}%</span><span class="cap">今日打卡率</span></div>
+      <div class="card stat-card"><span class="num">{{ stats.pending }}</span><span class="cap">待审帖子</span></div>
+      <div class="card stat-card"><span class="num">{{ stats.risk_events }}</span><span class="cap">风险消息（待跟进）</span></div>
+    </div>
+
+    <div class="section" style="margin-top:32px;">
+      <div class="sec-head">
+        <div><span class="eyebrow">Review</span><h3>待审队列</h3></div>
+        <p>命中高危词条的帖子对其他人不可见</p>
+      </div>
+      <div class="card" style="padding:8px 22px;overflow-x:auto;">
+        <table>
+          <thead><tr><th>花名</th><th>摘要</th><th>命中原因</th><th>时间</th><th>操作</th></tr></thead>
+          <tbody>
+            {% for p in pending %}
+            <tr>
+              <td>{{ p.alias }}</td>
+              <td>{{ p.content[:24] }}…</td>
+              <td><span class="pill warm">{{ p.risk_hit or '危机表述' }}</span></td>
+              <td>{{ p.created_at.strftime('%H:%M') }}</td>
+              <td class="admin-actions">
+                <form method="post" action="{{ url_for('admin.review_post', post_id=p.id, action='approve') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="row-action" type="submit">通过</button>
+                </form>
+                <span class="muted">·</span>
+                <form method="post" action="{{ url_for('admin.review_post', post_id=p.id, action='hide') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="row-action warn" type="submit">隐藏</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted">暂无待审帖子</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section" style="margin-top:32px;">
+      <div class="sec-head">
+        <div><span class="eyebrow">Content</span><h3>内容管理</h3></div>
+        <div class="inline" style="gap:12px;align-items:center;">
+          <p style="margin:0;">共 {{ content_stats.total }} 条 · 上架 {{ content_stats.published }} 条</p>
+          <a class="btn" href="{{ url_for('admin.content_form') }}">新增内容</a>
+        </div>
+      </div>
+      <div class="card" style="padding:8px 22px;overflow-x:auto;">
+        <table>
+          <thead><tr><th>标题</th><th>分类</th><th>时长</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            {% for c in contents %}
+            <tr>
+              <td>{{ c.title }}</td>
+              <td>{{ c.category }}</td>
+              <td>{{ c.duration_min }} 分钟</td>
+              <td>
+                {% if c.status == 'published' %}<span class="pill">已上架</span>
+                {% elif c.status == 'pending' %}<span class="pill gray">待审核</span>
+                {% else %}<span class="pill warm">已下架</span>{% endif %}
+              </td>
+              <td class="admin-actions">
+                <form method="post" action="{{ url_for('admin.toggle_content', content_id=c.id, action=('offline' if c.status == 'published' else 'publish')) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="row-action {{ 'warn' if c.status == 'published' }}" type="submit">{{ '下架' if c.status == 'published' else '上架' }}</button>
+                </form>
+                <span class="muted">·</span>
+                <a class="row-action" href="{{ url_for('admin.content_form', content_id=c.id) }}">编辑</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="disclaimer">演示后台：量表管理与用户管理仅保留入口。涉及用户原文的查看需走工单与审计流程。</p>
+  </div>
+</section>
+{% endblock %}
