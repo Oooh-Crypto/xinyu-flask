@@ -1,0 +1,17 @@
+# 云端部署专用依赖（Render / Railway 等，Python 3.11）
+# 与本机 Python 3.8 旧版依赖 API 兼容，仅提升到在云环境有预编译 wheel 的版本
+Flask==2.2.5
+Werkzeug==2.2.3
+Jinja2==3.1.4
+MarkupSafe==2.1.5
+itsdangerous==2.1.2
+click==8.1.7
+
+Flask-SQLAlchemy==2.5.1
+SQLAlchemy==1.4.52
+Flask-WTF==1.2.1
+WTForms==3.1.2
+Flask-Cors==3.0.10
+PyMySQL==1.1.0
+
+gunicorn==21.2.0
